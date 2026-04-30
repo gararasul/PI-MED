@@ -1,0 +1,237 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#0f766e">
+    <meta name="application-name" content="PI MED">
+    <title>PI MED</title>
+    <link rel="manifest" href="manifest.webmanifest">
+    <link rel="icon" href="icon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="styles.css">
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside class="sidebar" aria-label="Drug filters">
+        <div class="brand">
+          <div class="brand-mark" aria-hidden="true">Rx</div>
+          <div>
+            <p class="eyebrow">Pharmacist Desk</p>
+            <h1>PI MED</h1>
+            <p class="prepared-by">Prepared by GARA</p>
+          </div>
+        </div>
+
+        <label class="field-label" for="searchInput">Drug search</label>
+        <input id="searchInput" class="search-input" type="search" placeholder="Name, use, interaction">
+
+        <div class="filter-group" aria-label="Category filters">
+          <button class="filter-pill active" data-filter="all" type="button">All</button>
+          <button class="filter-pill" data-filter="Pain and fever" type="button">Pain</button>
+          <button class="filter-pill" data-filter="Allergy" type="button">Allergy</button>
+          <button class="filter-pill" data-filter="Gastrointestinal" type="button">GI</button>
+          <button class="filter-pill" data-filter="Respiratory" type="button">Resp</button>
+          <button class="filter-pill" data-filter="Dermatology" type="button">Skin</button>
+          <button class="filter-pill" data-filter="Women's health" type="button">Women</button>
+        </div>
+
+        <label class="toggle-row">
+          <input id="directOnly" type="checkbox">
+          <span>Direct pharmacist supply</span>
+        </label>
+
+        <nav class="view-tabs" aria-label="App views">
+          <button class="view-tab active" data-view="directory" type="button">Directory</button>
+          <button class="view-tab" data-view="tools" type="button">Tools</button>
+          <button class="view-tab" data-view="supply" type="button">Supply</button>
+          <button class="view-tab" data-view="sources" type="button">Sources</button>
+        </nav>
+
+        <div class="safety-note">
+          <strong>Clinical safety</strong>
+          <span>Verify dose, contraindications, pregnancy/lactation, interactions, product label, and local law before supply.</span>
+        </div>
+      </aside>
+
+      <main class="main">
+        <section class="status-strip" aria-label="Dashboard summary">
+          <article>
+            <span id="drugCount">0</span>
+            <p>Drug records</p>
+          </article>
+          <article>
+            <span id="directCount">0</span>
+            <p>Direct supply records</p>
+          </article>
+          <article>
+            <span id="calcCount">0</span>
+            <p>Pediatric calculators</p>
+          </article>
+          <article>
+            <span id="pregnancyCount">0</span>
+            <p>Pregnancy review</p>
+          </article>
+        </section>
+
+        <section id="directoryView" class="view active-view" aria-label="Drug directory">
+          <div class="content-grid">
+            <section class="drug-list-panel" aria-label="Drugs">
+              <div class="panel-head">
+                <div>
+                  <p class="eyebrow">Directory</p>
+                  <h2>Medicines</h2>
+                </div>
+                <button id="resetData" class="ghost-button" type="button">Reset</button>
+              </div>
+              <div id="drugList" class="drug-list"></div>
+            </section>
+
+            <section class="detail-panel" aria-label="Drug details">
+              <div id="drugDetail" class="drug-detail"></div>
+            </section>
+          </div>
+        </section>
+
+        <section id="toolsView" class="view" aria-label="Pharmacist tools">
+          <div class="tool-grid">
+            <section class="tool-panel" aria-labelledby="calcTitle">
+              <div class="panel-head">
+                <div>
+                  <p class="eyebrow">Children</p>
+                  <h2 id="calcTitle">Dose Calculator</h2>
+                </div>
+              </div>
+              <div class="form-grid">
+                <label>
+                  Drug
+                  <select id="calcDrug"></select>
+                </label>
+                <label>
+                  Weight (kg)
+                  <input id="calcWeight" type="number" min="0" step="0.1" value="20">
+                </label>
+                <label>
+                  Age (months)
+                  <input id="calcAge" type="number" min="0" step="1" value="72">
+                </label>
+                <label>
+                  Concentration (mg / 5 mL)
+                  <input id="calcConcentration" type="number" min="0" step="1">
+                </label>
+              </div>
+              <button id="calculateDose" class="primary-button" type="button">Calculate Dose</button>
+              <div id="calcResult" class="result-box" aria-live="polite"></div>
+            </section>
+
+            <section class="tool-panel" aria-labelledby="interactionTitle">
+              <div class="panel-head">
+                <div>
+                  <p class="eyebrow">Safety</p>
+                  <h2 id="interactionTitle">Interaction Checker</h2>
+                </div>
+              </div>
+              <div class="interaction-picker">
+                <select id="interactionDrug"></select>
+                <button id="addInteractionDrug" class="ghost-button" type="button">Add</button>
+              </div>
+              <label class="wide-field">
+                Patient medicines
+                <textarea id="patientMeds" rows="4" placeholder="Warfarin, alcohol, clopidogrel"></textarea>
+              </label>
+              <div id="selectedInteractions" class="chip-row"></div>
+              <button id="checkInteractions" class="primary-button" type="button">Check Interactions</button>
+              <div id="interactionResult" class="result-box" aria-live="polite"></div>
+            </section>
+
+            <section class="tool-panel" aria-labelledby="addTitle">
+              <div class="panel-head">
+                <div>
+                  <p class="eyebrow">Future Data</p>
+                  <h2 id="addTitle">Add Drug Record</h2>
+                </div>
+              </div>
+              <form id="addDrugForm" class="add-form">
+                <div class="form-grid">
+                  <label>
+                    Drug name
+                    <input name="name" required>
+                  </label>
+                  <label>
+                    Generic name
+                    <input name="generic" required>
+                  </label>
+                  <label>
+                    Category
+                    <select name="category">
+                      <option>Pain and fever</option>
+                      <option>Allergy</option>
+                      <option>Gastrointestinal</option>
+                      <option>Dermatology</option>
+                      <option>Respiratory</option>
+                      <option>Women's health</option>
+                      <option>Other</option>
+                    </select>
+                  </label>
+                  <label>
+                    Supply status
+                    <select name="supplyStatus">
+                      <option>Direct pharmacist supply - verify local law</option>
+                      <option>Refer or prescription only - verify local law</option>
+                      <option>Protocol dependent - verify local law</option>
+                    </select>
+                  </label>
+                </div>
+                <label class="wide-field">
+                  Uses
+                  <textarea name="uses" rows="3" placeholder="Separate items with semicolons"></textarea>
+                </label>
+                <label class="wide-field">
+                  Adult dose
+                  <textarea name="adultDose" rows="3"></textarea>
+                </label>
+                <label class="wide-field">
+                  Pediatric note
+                  <textarea name="pediatric" rows="3"></textarea>
+                </label>
+                <label class="wide-field">
+                  Pregnancy and breastfeeding
+                  <textarea name="pregnancy" rows="3"></textarea>
+                </label>
+                <label class="wide-field">
+                  Interactions
+                  <textarea name="interactions" rows="3" placeholder="Example: Warfarin - bleeding risk; Alcohol - sedation"></textarea>
+                </label>
+                <button class="primary-button" type="submit">Save Drug</button>
+              </form>
+              <div class="export-row">
+                <button id="exportData" class="ghost-button" type="button">Export Custom Data</button>
+                <button id="importData" class="ghost-button" type="button">Import Custom Data</button>
+              </div>
+              <textarea id="dataPort" class="data-port" rows="5" placeholder="Custom JSON appears here"></textarea>
+            </section>
+          </div>
+        </section>
+
+        <section id="supplyView" class="view" aria-label="Direct supply guide">
+          <div class="panel-head supply-head">
+            <div>
+              <p class="eyebrow">Direct Supply</p>
+              <h2>Pharmacist Triage</h2>
+            </div>
+          </div>
+          <div id="supplyGuide" class="supply-grid"></div>
+        </section>
+
+        <section id="sourcesView" class="view" aria-label="Clinical sources">
+          <div class="source-panel">
+            <p class="eyebrow">Evidence</p>
+            <h2>Reference Links</h2>
+            <div id="sourceList" class="source-list"></div>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <script src="app.js"></script>
+  </body>
+</html>

@@ -1,0 +1,19 @@
+{
+  "name": "PI MED",
+  "short_name": "PI MED",
+  "description": "PI MED pharmacist drug reference prepared by GARA, with direct-supply triage, dosing notes, interaction checks, and pediatric calculators.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f7f9fb",
+  "theme_color": "#0f766e",
+  "orientation": "any",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
